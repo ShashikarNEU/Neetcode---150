@@ -4,21 +4,24 @@
 from ast import List
 class Solution:
     def threeSum(self, nums: list[int]) -> list[list[int]]:
-        result = set()
         nums.sort()
-       
+        result = set()
         for i in range(len(nums)):
-            p1 = i+1
-            p2 = len(nums)-1
-            while p1 < p2:
-                sum = nums[p1] + nums[p2] + nums[i]
-                if sum == 0:
-                    result.add(tuple([nums[p1],nums[p2],nums[i]]))
-                if sum < 0:
-                    p1+=1
+            third = nums[i]
+            s = i+1
+            t = len(nums)-1
+
+            while s < t:
+                if nums[s] + nums[t] + third > 0:
+                    t-=1
+                elif nums[s] + nums[t] + third < 0:
+                    s+=1
                 else:
-                    p2-=1
-        return [list(i) for i in result] # set of tuples to list of list
+                    result.add((nums[s],nums[t],third))
+                    t-=1
+                    s+=1
+        
+        return [list(num) for num in result]
 
 # This is the solution that you should be aiming for
 # you will forget about duplicates, so recall about that
@@ -27,36 +30,32 @@ class Solution:
 # so that we won't do the same work again. For sum < 0, sum > 0, duplicates don't matter because we are not adding them to res arr
 # We will manually check them one by one
 class Solution:
-    def threeSum(self, nums: List[int]) -> List[List[int]]:
+    def threeSum(self, nums: list[int]) -> list[list[int]]:
         nums.sort()
         result = []
-
         for i in range(len(nums)):
             if i > 0 and nums[i] == nums[i-1]:
                 continue
             
-            start = i+1
-            end = len(nums)-1
-            
-            while start < end:
-                sum = nums[i]+nums[start]+nums[end]
-                if sum < 0:
-                    start+=1
-                elif sum > 0:
-                    end-=1
-                else:
-                    result.append([nums[i],nums[start],nums[end]])
+            third = nums[i]
+            s = i+1
+            t = len(nums)-1
 
-                    while start < end and nums[start] == nums[start+1]:
-                        start+=1
-                    while start < end and nums[end] == nums[end-1]:
-                        end-=1
-                    
-                    start+=1
-                    end-=1
+            while s < t:
+                if nums[s] + nums[t] + third > 0:
+                    t-=1
+                elif nums[s] + nums[t] + third < 0:
+                    s+=1
+                else:
+                    result.append((nums[s],nums[t],third))
+                    t-=1
+                    s+=1
+
+                    while s < t and nums[s] == nums[s-1]:
+                        s+=1
+
         
-        
-        return result
+        return [list(num) for num in result]
 
     
 if __name__ == "__main__":

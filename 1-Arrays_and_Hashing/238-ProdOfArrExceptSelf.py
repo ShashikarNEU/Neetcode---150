@@ -40,27 +40,26 @@ class Solution:
 # Find postfix arr first and then find prefix arr
 class Solution:
     def productExceptSelf(self, nums: list[int]) -> list[int]:
-        result = []
-        prefixR = 1
-        postfixR = 1
-
-        for i in range(len(nums)):
-            prefixR *= nums[i]
-            result.append(prefixR)
+        # res arr -> prefix arr
+        res = []
+        prefix_prod = 1
+        for num in nums:
+            prefix_prod *= num
+            res.append(prefix_prod)
         
+        # postfix arr -> inp arr
+        # res also should written in the postfix as prefix arr will override the result
+        postfix_prod = 1
         for i in range(len(nums)-1,-1,-1):
-            postfixR *= nums[i]
-            nums[i] = postfixR
-        # print(nums)
-        # print(result)
-          
-        for i in range(len(nums)):
-            a = 1 if i-1<0 else result[i-1]
-            b = 1 if i+1>len(nums)-1 else nums[i+1]
-            #print(f"a:{a} b:{b}")
+            postfix_prod *= nums[i]
+            nums[i] = postfix_prod
 
-            nums[i] = a * b
-      
+        for i in range(len(nums)):
+            prefix_prod = 1 if i == 0 else res[i-1]
+            postfix_prod = 1 if i == len(nums)-1 else nums[i+1]
+
+            nums[i] = prefix_prod * postfix_prod
+        
         return nums
             
             

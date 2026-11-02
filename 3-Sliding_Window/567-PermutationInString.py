@@ -6,18 +6,28 @@ from collections import defaultdict
 class Solution:
     def checkInclusion(self, s1: str, s2: str) -> bool:
         hashTable_s1 = defaultdict(int)
-
-        for str1 in s1:
-            hashTable_s1[str1] += 1
+        hashTable_s2 = defaultdict(int)
+        for st in s1:
+            hashTable_s1[st]+=1
         
-        window = len(s1)
-        for i in range(len(s2)-window+1):
-            hashTable_s2 = defaultdict(int)
-            for j in range(i,i+window):
-                hashTable_s2[s2[j]] += 1
+        k = len(s1)
+        if k > len(s2):
+            return False
+        
+        for i in range(k):
+            hashTable_s2[s2[i]]+=1
+        
+        if hashTable_s1 == hashTable_s2:
+            return True
+        
+        for i in range(len(s2)-k):
+            hashTable_s2[s2[i+k]]+=1
+            hashTable_s2[s2[i]]-=1
+            if hashTable_s2[s2[i]] == 0:
+                del hashTable_s2[s2[i]]
+
             if hashTable_s1 == hashTable_s2:
                 return True
-            hashTable_s2.clear()
         
         return False
 

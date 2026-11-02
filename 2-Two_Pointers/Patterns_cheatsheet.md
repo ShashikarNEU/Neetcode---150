@@ -1,84 +1,95 @@
-# Two Pointers - Pattern Revision List
+# Two Pointers — Quick Revision
 
-Quick revision before interviews. Read the pattern, recall the trick, move on.
-n = input size unless mentioned otherwise.
-
-**Two types of two pointers:**
-- **Opposite ends:** p1 at start, p2 at end, converge to middle. Usually on a SORTED arr. Move left/right based on a condn. (sum-pair, range problems)
-- **Same direction:** slow + fast pointer. Used in linked lists, cycle detection, sliding window. Exit condn `while fast and fast.next`.
+For each problem: **Method → Pitfalls & edge cases → TC / SC.**
+`n` = input size.
 
 ---
 
 ## 1. Valid Palindrome (125)
-- **Pattern:** Opposite ends pointers
-- **LeetCode:** https://leetcode.com/problems/valid-palindrome/
-- **Neetcode:** https://neetcode.io/solutions/valid-palindrome
-- **Idea:** p1 at start, p2 at end. Compare chars, if mismatch -> not a palindrome. Else move both inward. Keep only alphanumeric chars (`isalnum()`) and compare in `.lower()`.
-- **TC:** O(n) | **SC:** O(n) for the cleaned list (O(1) if you skip non-alnum in place)
+**Method:** Left pointer at start, right at end. Skip non-alphanumeric chars, compare `.lower()`. Mismatch → False, else move both inward.
+
+**Pitfalls & edge cases:**
+- Skip non-alnum with an inner `while l < r and not s[l].isalnum()` — **keep `l < r`** in it, or you run off the end.
+- Compare in **lowercase** (`"A"` vs `"a"` should match).
+- `""` or only symbols (`".,"`) → True.
+
+**TC:** O(n) | **SC:** O(1) in place — O(n) if you build a cleaned string
 
 ---
 
-## 2. Two Sum II - Input Array Sorted (167)
-- **Pattern:** Opposite ends pointers (sorted two sum)
-- **LeetCode:** https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/
-- **Neetcode:** https://neetcode.io/solutions/two-sum-ii-input-array-is-sorted
-- **Idea:** Array is sorted -> p1 at start, p2 at end. `sum = a[p1]+a[p2]`. If sum == target -> answer. If sum > target -> p2-- (need smaller). If sum < target -> p1++ (need bigger). This is THE base pattern for opposite pointers.
-- **TC:** O(n) | **SC:** O(1)
+## 2. Two Sum II — Sorted Array (167)
+**Method:** `l = 0`, `r = n-1`. Sum too big → `r -= 1`. Too small → `l += 1`. Equal → answer.
+
+**Pitfalls & edge cases:**
+- Answer is **1-indexed** → return `[l+1, r+1]`.
+- Loop is `while l < r` (can't use the same element twice).
+
+**TC:** O(n) | **SC:** O(1)
 
 ---
 
 ## 3. Three Sum (15)
-- **Pattern:** Sort + fixed i + sorted two sum
-- **LeetCode:** https://leetcode.com/problems/3sum/
-- **Neetcode:** https://neetcode.io/solutions/3sum
-- **Idea:** Brute force is O(n^3), so sorting is "free" (O(nlogn) < n^3). Sort, then for-loop picks `i`, and inside run sorted two sum (start=i+1, end=last) looking for sum == 0.
-- **The duplicates trap (recall this!):** dupes only matter when sum == 0 (the case we ADD to result). Two places to skip:
-  - outer loop: `if i > 0 and nums[i] == nums[i-1]: continue` (don't redo same work)
-  - after adding: skip dupes on start and end before moving both.
-  - For sum < 0 / sum > 0 we don't add anything, so dupes don't matter there.
-- **TC:** O(n^2) | **SC:** O(1) (ignoring sort + output)
+**Method:** Sort. For each `i`, run Two Sum II on `i+1 … n-1` looking for `nums[i] + nums[l] + nums[r] == 0`.
+
+**Way 1 — Set (easy):** add each triplet as a `tuple` to a `set`, the set removes duplicates for you.
+- **TC:** O(n²) | **SC:** O(k) — k = no. of unique triplets in the set
+
+**Way 2 — 2 `if` conditions to skip duplicates (optimal):** no set needed.
+1. Outer loop: `if i > 0 and nums[i] == nums[i-1]: continue` → don't redo the same `i`.
+2. After finding a triplet (sum == 0): move both pointers, then `while l < r and nums[l] == nums[l-1]: l += 1`.
+- **TC:** O(n²) | **SC:** O(1) (ignoring sort + output)
+
+**Pitfalls & edge cases:**
+- **Forgetting about duplicates** — this is THE trap. Without a set or the 2 skip conditions you get repeated triplets.
+- Only skip dupes where you **add to the result** (sum == 0). For sum < 0 / > 0 nothing is added, so dupes don't matter.
+- Must **sort first** — the two-pointer moves only work on a sorted array.
+- Outer skip is `nums[i] == nums[i-1]` (compare with previous), **not** `nums[i+1]` — that would skip valid triplets like `[-1,-1,2]`.
+- `[0,0,0,0]` → `[[0,0,0]]` only once.
+- Set way: lists can't go in a set → store as `tuple`.
 
 ---
 
 ## 4. Container With Most Water (11)
-- **Pattern:** Opposite ends pointers (move the smaller wall)
-- **LeetCode:** https://leetcode.com/problems/container-with-most-water/
-- **Neetcode:** https://neetcode.io/solutions/container-with-most-water
-- **Idea:** p1 at start, p2 at end. `area = min(height[p1], height[p2]) * window`. Water is capped by the SHORTER wall, so move the smaller pointer inward (hope to find a taller wall). Shrink window each step, track maxArea.
-- **TC:** O(n) | **SC:** O(1)
+**Method:** `l = 0`, `r = n-1`. Area = `min(h[l], h[r]) * (r - l)`. Track max. **Move the shorter wall** inward.
+
+**Pitfalls & edge cases:**
+- Width is `r - l`, not `r - l + 1`.
+- Moving the taller wall can never help — water is capped by the shorter one.
+- Equal heights → moving either one is fine.
+
+**TC:** O(n) | **SC:** O(1)
 
 ---
 
 ## 5. Trapping Rain Water (42)
-- **Pattern:** Two pointers with leftMax / rightMax
-- **LeetCode:** https://leetcode.com/problems/trapping-rain-water/
-- **Neetcode:** https://neetcode.io/solutions/trapping-rain-water
-- **Core formula:** water at index i = `min(leftMax_before_i, rightMax_after_i) - height[i]`. (index height itself not counted)
-- **Two pointer way:** pointers at both ends + leftMax, rightMax. If `leftMax <= rightMax` move left in (we know left side is the limiting one, so water there = leftMax - height), else move right in. Add water, then update that side's max.
-- **3-list way (easier, more space):** build leftMax arr + rightMax arr, then for each i add `min(left[i], right[i]) - height[i]`. SC O(n).
-- **TC:** O(n) | **SC:** O(1) two-pointer / O(n) 3-list
+**Method:** Water at `i` = `min(maxLeft, maxRight) - height[i]`.
+Two pointers at both ends + `leftMax`, `rightMax`. Move the side with the **smaller max** inward, update its max, add `max - height`.
+
+**Pitfalls & edge cases:**
+- **Update the max first, then add water** → water is never negative (no need for `max(0, …)`).
+- Ends (`i = 0`, `i = n-1`) never hold water.
+- `[]` or < 3 bars → 0.
+- Easier way: build `leftMax[]` and `rightMax[]` arrays → same TC, O(n) SC.
+
+**TC:** O(n) | **SC:** O(1) two pointers — O(n) with arrays
 
 ---
 
 ## 6. Longest Palindromic Substring (5)
-- **Pattern:** Expand around center (same-place 2 pointer)
-- **LeetCode:** https://leetcode.com/problems/longest-palindromic-substring/
-- **Neetcode:** https://neetcode.io/solutions/longest-palindromic-substring
-- **Idea:** Brute force = list all substrings + check each -> O(n^3). Optimal O(n^2) = expand around center. For each letter, start left=right=i and expand out while `s[left]==s[right]` -> gives ODD length palindromes. For EVEN, start left=i, right=i+1 and expand the same way. Track the longest.
-- **TC:** O(n^2) | **SC:** O(1)
+**Method:** Expand around center. For each `i`, expand from `(i, i)` for **odd** length and `(i, i+1)` for **even** length while `s[l] == s[r]`. Track the longest.
+
+**Pitfalls & edge cases:**
+- **Forgetting the even case** → `"abba"` returns `"a"` instead of `"abba"`.
+- Expand condition: `while l >= 0 and r < len(s) and s[l] == s[r]` (bounds before index).
+- Length = `r - l + 1`, slice `s[l:r+1]`.
+- One char → that char.
+
+**TC:** O(n²) | **SC:** O(1)
 
 ---
 
-## TLDR - which pattern when?
-- **sorted arr + find a pair/sum** -> opposite ends pointers
-- **3sum / 4sum** -> sort, fix one, run sorted two sum inside (watch dupes)
-- **max area / two walls** -> opposite ends, move the smaller one
-- **trapping water** -> two pointers w/ leftMax & rightMax (or prefix/suffix max arrs)
-- **palindrome substring** -> expand around center (odd + even)
-- **linked list / cycle / sliding window** -> slow + fast (same direction)
-
-## Coding tricks (from my notes)
-- Opposite pointer base move: `sum > target -> p2--`, `sum < target -> p1++`.
-- Skipping dupes only matters where you ADD to the result.
-- Same-place expand: do odd (i,i) and even (i,i+1) passes.
-- Fast/slow exit: `while fast and fast.next`.
+## Common pitfalls across Two Pointers
+1. `while l < r` vs `l <= r` — pairs need `<` (can't reuse the same element).
+2. Inner skip loops must also check `l < r`, or the index goes out of range.
+3. Opposite-end pointers usually need a **sorted** array — sort first if allowed.
+4. Skip duplicates only where you add to the result.

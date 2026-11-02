@@ -6,6 +6,7 @@
 # While storing in avaiable time, store (processing time, index) for easy heap retreival - we want the shortest processing time first then index if processing time same. Use queue as a task processor, if queue is empty, heappop() FROM avaiable tasks and put into queue  with (index, finished time = processing time + current time)
 # once finished time is reached, pop from the queue. This should be in the starting[THINK]. The main while loop will run untill avaiable or tasks is empty
 # ALMOST CORRECT CODE
+from ast import List
 import heapq
 from collections import deque
 class Solution:
@@ -47,6 +48,7 @@ class Solution:
 
 # [IMP] My solution is almost correct but I am missing the time handling properly. We can skip to when the next task is avaiable without using queue. This is to reduce the run time a lot.[THINK] - HAVE TO CHANGE VERY LESS CODE
 # CORRECT CODE
+# 2 min heaps method
 class Solution:
     def getOrder(self, tasks):
         available = []
@@ -71,10 +73,46 @@ class Solution:
 
         return res
 
+# Using queue and a min heap 
+class Solution:
+    def getOrder(self, tasks: List[List[int]]) -> List[int]:
+        time = 0
+        queue = deque()
+        min_heap = []
+        tasks = [[enqueue_time, processing_time, index] for index, (enqueue_time, processing_time) in enumerate(tasks)]
+        sorted_tasks = sorted(tasks, key = lambda key: key[0])
+        for enqueue_time, processing_time, index in sorted_tasks:
+            queue.append([enqueue_time, processing_time, index])
+        
+        res = []
+        
+        while queue or min_heap:
+            if not min_heap and queue:
+                time = max(time, queue[0][0])
+            
+            while queue and queue[0][0] <= time:
+                _, process_time, index = queue.popleft()
+                heapq.heappush(min_heap, [process_time, index])
+            
+            if min_heap:
+                process_time, index = heapq.heappop(min_heap)
+                res.append(index)
+                time += process_time
+        
+        return res
+
 # Call the test function
 if __name__ == "__main__":
     s = Solution()
     print(s.getOrder([[1,2],[2,4],[3,2],[4,1]]))
     print(s.getOrder([[7,10],[7,12],[7,5],[7,4],[7,2]]))
+
+
+
+
+
+
+
+
 
         

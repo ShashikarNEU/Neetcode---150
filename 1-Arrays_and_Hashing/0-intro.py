@@ -50,6 +50,8 @@ def main():
 
   # Removing a record from hashTable
   my_dict = {"name": "Alice", "age": 25, "city": "New York"}
+  print("hello")
+  print(list(my_dict.values()))
 
   # Remove a record by its key and get the value
   removed_value = my_dict.pop("age")

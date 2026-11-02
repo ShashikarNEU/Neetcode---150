@@ -1,124 +1,124 @@
-# Arrays & Hashing - Pattern Revision List
+# Arrays & Hashing — Quick Revision
 
-Quick revision before interviews. Read the pattern, recall the trick, move on.
-n = input size unless mentioned otherwise.
-
----
-
-## 1. Two Sum
-- **Pattern:** Hash Table (complement lookup)
-- **LeetCode:** https://leetcode.com/problems/two-sum/
-- **Neetcode:** https://neetcode.io/solutions/two-sum
-- **Idea:** a + b = target, so for every num check if `target - num` already exists in the hashTable. If yes -> answer. The trick is to add num to the table AFTER checking, else you pick the same element twice (think `[3,2,4]` target 6).
-- **TC:** O(n) | **SC:** O(n)
+For each problem: **Method → Pitfalls & edge cases → TC / SC.**
+`n` = array length, `m` = no. of strings, `k` = avg string length.
 
 ---
 
-## 2. Contains Duplicate (217)
-- **Pattern:** Hash Set / Hash Table (seen before?)
-- **LeetCode:** https://leetcode.com/problems/contains-duplicate/
-- **Neetcode:** https://neetcode.io/solutions/contains-duplicate
-- **Idea:** Keep a set of seen nums. If the num is already there -> duplicate -> return True. Simple "have I seen this before" pattern.
-- **TC:** O(n) | **SC:** O(n)
+## 1. Contains Duplicate (217)
+**Method:** Hash set. Walk the array → if num is already in the set, return True. Else add it.
+
+**Pitfalls & edge cases:**
+- `[]` or one element → False (loop never finds anything, falls to `return False`).
+- One-liner `len(set(nums)) != len(nums)` works, but the loop can stop early at the first dup.
+
+**TC:** O(n) | **SC:** O(n)
 
 ---
 
-## 3. Valid Anagram (242)
-- **Pattern:** Hash Table (frequency count)
-- **LeetCode:** https://leetcode.com/problems/valid-anagram/
-- **Neetcode:** https://neetcode.io/solutions/valid-anagram
-- **Idea:** Anagram = same letters same count. Build a freq hashTable for both strings and just compare them. Brute force is sort both and equate -> O(nlogn).
-- **TC:** O(m+n) | **SC:** O(1) -> only 26 letters max so table stays small
+## 2. Valid Anagram (242)
+**Method:** Count letters of both strings (`[0]*26` or dict) and compare the counts.
+
+**Pitfalls & edge cases:**
+- **Check `len(s) != len(t)` first** → instant False.
+- Compare **counts**, not just which letters appear (`"aacc"` vs `"ccac"` have the same letters, different counts).
+- Uppercase / unicode → `ord(c) - ord('a')` breaks. Use a dict / `Counter`.
+
+**TC:** O(n) | **SC:** O(1) — only 26 letters
+
+---
+
+## 3. Two Sum (1)
+**Method:** Hash map `{num: index}`. For each num, check if `target - num` is in the map. If yes → answer.
+
+**Pitfalls & edge cases:**
+- **Check first, insert after.** Otherwise `[3,2,4]`, target 6 returns `[0,0]` (uses 3 twice).
+- `[3,3]`, target 6 → works because you check before overwriting.
+- **Don't sort** — sorting loses the original indices you must return.
+
+**TC:** O(n) | **SC:** O(n)
 
 ---
 
 ## 4. Group Anagrams (49)
-- **Pattern:** Hash Table with a built key
-- **LeetCode:** https://leetcode.com/problems/group-anagrams/
-- **Neetcode:** https://neetcode.io/solutions/group-anagrams
-- **Idea:** All anagrams share the same key. Brute force key = sorted string (O(mnlogn)). Optimal key = freq array of 26 letters turned into a `tuple` (tuple bcz dict keys can't be a list). Group all strings under that key.
-- **TC:** O(m*n) | **SC:** O(m) -> m = no of strings, n = longest string
+**Method:** `defaultdict(list)`. Key = `tuple` of 26 letter counts. Append each word under its key.
+
+**Pitfalls & edge cases:**
+- **List can't be a dict key** → convert to `tuple`.
+- `[""]` → `[[""]]` (empty string's key is all zeros — still valid).
+- Sorting each word as key also works but is slower: O(m · k log k).
+
+**TC:** O(m · k) | **SC:** O(m · k)
 
 ---
 
 ## 5. Top K Frequent Elements (347)
-- **Pattern:** Bucket Sort (count as index)
-- **LeetCode:** https://leetcode.com/problems/top-k-frequent-elements/
-- **Neetcode:** https://neetcode.io/solutions/top-k-frequent-elements
-- **Idea:** Brute force = freq map then sort by value -> O(nlogn). Optimal = bucket sort. Make an array where the INDEX is the count, value is the list of nums with that count. A num can repeat at most n times so array size = n+1. Read from the back to get top k.
-- **TC:** O(n) | **SC:** O(n)
+**Method:** Count freq → bucket array where **index = count**, value = list of nums. Read buckets from the back until you have k.
+
+**Pitfalls & edge cases:**
+- **Bucket size = `n + 1`.** If all nums are the same (`[1,1,1]`), count = n → index n must exist.
+- Build buckets with `[[] for _ in range(n+1)]`, **not** `[[]] * (n+1)` (that's one shared list).
+- Many nums can share a count → each bucket is a list.
+
+**TC:** O(n) | **SC:** O(n)  _(heap way: O(n log k))_
 
 ---
 
-## 6. Product of Array Except Self (238)
-- **Pattern:** Prefix & Postfix product
-- **LeetCode:** https://leetcode.com/problems/product-of-array-except-self/
-- **Neetcode:** https://neetcode.io/solutions/products-of-array-except-self
-- **Idea:** no division allowed. Form a prefix arr and a postfix arr, then `result[i] = pre[i-1] * post[i+1]`. Mind the boundary condns -> if `i-1 < 0` use 1, if `i+1 > len-1` use 1.
-- **SC O(1):** use the input arr as the prefix arr and the result arr as the postfix arr, then write the answer into the result arr.
-- **TC:** O(n) | **SC:** O(1) extra (output arr not counted)
+## 6. Encode and Decode Strings (271)
+**Method:** Encode each string as `len + "#" + str`. Decode: read digits until `#`, then slice exactly `len` chars and jump.
+
+**Pitfalls & edge cases:**
+- A plain separator (`,` `/` space) **fails** if the string itself contains it. Length prefix avoids this.
+- `#` or digits inside a string (`"a#b"`, `"12ab"`) → fine, you jump by length, never search.
+- Length ≥ 10 → read **all** digits until `#`, not just one char.
+- Empty strings `["",""]` → `"0#0#"`. Empty list → `""` → `[]`.
+
+**TC:** O(n) | **SC:** O(n)  _(n = total chars)_
 
 ---
 
-## 7. Valid Sudoku (36)
-- **Pattern:** Hash Set (3 separate duplicate checks)
-- **LeetCode:** https://leetcode.com/problems/valid-sudoku/
-- **Neetcode:** https://neetcode.io/solutions/valid-sudoku
-- **Rules:** no duplicate number in any row, any col, any 3x3 box. Use a set to catch repeats. Ignore the `.` cells.
-- **Idea:** first two checks (rows, cols) are easy -> one set per row, one set per col, if num already in set return False.
-- **3x3 box trick:** make a 3x3 arr of hashsets, box id = `(r//3, c//3)` (// not %), then do the same logic as above.
-- **TC:** O(9*9) = O(1) | **SC:** O(1) -> fixed 9x9 board
+## 7. Product of Array Except Self (238)
+**Method:** `res[i] = (product of all left of i) × (product of all right of i)`. Pass 1 left→right fills prefix, pass 2 right→left multiplies in postfix.
+
+**Pitfalls & edge cases:**
+- **No division** (not allowed, and breaks on zeros).
+- Boundaries: nothing on the left of `i=0` / right of `i=n-1` → use `1`. In Python, `nums[-1]` silently wraps — wrong answer, no crash.
+- Zeros handled automatically (one zero → only that index is non-zero; two zeros → all zeros).
+
+**TC:** O(n) | **SC:** O(1) extra (output array not counted) — O(n) if you use separate prefix/postfix arrays
 
 ---
 
-## 8. Encode and Decode Strings (271)
-- **Pattern:** Length-prefix encoding
-- **LeetCode:** https://leetcode.com/problems/encode-and-decode-strings/
-- **Neetcode:** https://neetcode.io/solutions/encode-and-decode-strings
-- **Idea:** Can't use a random delimiter (it might exist inside a string). So encode each string as `length + # + string`. While decoding, read digits till `#`, that tells you how many chars to grab next. Even if `#` is inside a string it doesn't matter, we jump by length.
-- **TC:** O(n) | **SC:** O(n)
+## 8. Valid Sudoku (36)
+**Method:** 3 `defaultdict(set)`: `rows[r]`, `cols[c]`, `boxes[(r//3, c//3)]`. One pass — if digit already in any set → False.
+
+**Pitfalls & edge cases:**
+- **Skip `.`** cells, else the 2nd dot looks like a duplicate.
+- Box key uses **`//`, not `%`**. `%` runs fine but gives wrong answers.
+- Only check the rules — valid ≠ solvable. Don't try to solve.
+
+**TC:** O(1) (fixed 9×9 = 81 cells) | **SC:** O(1)
 
 ---
 
 ## 9. Longest Consecutive Sequence (128)
-- **Pattern:** Hash Set (find sequence start)
-- **LeetCode:** https://leetcode.com/problems/longest-consecutive-sequence/
-- **Neetcode:** https://neetcode.io/solutions/longest-consecutive-sequence
-- **Idea:** Dump nums into a set for O(1) lookup. A num is the START of a sequence only if `num-1` is NOT in the set. From a start, keep walking `num+1` and count length. Skip nums in the middle of a seq -> that keeps it O(n).
-- **TC:** O(n) | **SC:** O(n)
+**Method:** Put nums in a set. A num is a **start** only if `num - 1` is not in the set. From each start, count up `num+1, num+2…`.
+
+**Pitfalls & edge cases:**
+- **Skip non-starts** (`num - 1` exists) → that's what keeps it O(n).
+- **Loop over the set, not the array** — duplicates in the array would redo the same walk.
+- `[]` → 0. Init `longest = 0`, not `-inf`.
+- `[5,5,5]` → 1, not 3.
+- Don't sort — that's O(n log n).
+
+**TC:** O(n) | **SC:** O(n)
 
 ---
 
-## 10. Maximum Subarray (53)
-- **Pattern:** Kadane's Algorithm (running sum)
-- **LeetCode:** https://leetcode.com/problems/maximum-subarray/
-- **Neetcode:** https://neetcode.io/solutions/maximum-subarray
-- **Idea:** Brute force = check all subarrays O(n^2). Kadane: at each i, `curr_sum = max(num, curr_sum + num)` -> if the running sum drags you down, drop it and start fresh from current num. Track the max along the way. Feels like a sliding window.
-- **TC:** O(n) | **SC:** O(1)
-
----
-
-## 11. Subarray Sum Equals K (560)
-- **Pattern:** Prefix Sum + Hash Map (two sum combo)
-- **LeetCode:** https://leetcode.com/problems/subarray-sum-equals-k/
-- **Neetcode:** https://neetcode.io/solutions/subarray-sum-equals-k
-- **Idea:** Tricky one. Running prefix sum + two sum on the prefixes. For current sum, a subarray ending here equals k if some earlier prefix = `sum - k`. Keep a hashMap of prefix sum counts and add `prefix[sum-k]` to the answer. Init `prefix[0] = 1` to handle when the whole prefix itself equals k.
-- **TC:** O(n) | **SC:** O(n)
-
----
-
-## TLDR - which pattern when?
-- **"seen before / duplicate / pair"** -> Hash Set / Hash Table
-- **"anagram / group by letters"** -> freq count as key (tuple)
-- **"top k / k most frequent"** -> Bucket Sort (count = index)
-- **"product / range without division"** -> Prefix & Postfix
-- **"subarray sum / count subarrays"** -> Prefix Sum + Hash Map
-- **"longest consecutive run"** -> Set + find the start
-- **"max subarray sum"** -> Kadane's
-- **grid duplicates** -> Hash Set with `(r//3, c//3)` box id
-
-## Coding tricks (from my notes)
-- While loop with no clear exit -> put the `if` condn INSIDE the while as the break -> code gets easy.
-- List lookup is O(n), set lookup is O(1) -> convert to set when you need fast access.
-- dict keys can't be a list -> use a `tuple`.
-- `Counter(iterable)` -> instant freq map shortcut.
+## Edge cases to check in EVERY array problem
+1. Empty input / single element.
+2. Duplicates — do they change the answer?
+3. Negatives and zeros (zeros break division).
+4. All elements the same.
+5. `i-1` / `i+1` at the boundaries (Python `-1` wraps silently).
+6. Can I modify the input? Is output space counted?
