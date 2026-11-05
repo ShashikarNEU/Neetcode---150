@@ -12,25 +12,24 @@ import math
 
 class Solution:
     def minEatingSpeed(self, piles: list[int], h: int) -> int:
-        max_pile = max(piles)
-
         low = 1
-        high = max_pile
+        high = max(piles)
         res = 0
 
         while low <= high:
-            middle = (low+high)//2
+            mid = (low+high)//2
 
-            target_h = 0
-            for i in range(len(piles)):
-                target_h += math.ceil(piles[i]/middle)
+            # check the time koko will finish the pile with this mid
+            count = 0
+            for num in piles:
+                count += math.ceil(num/mid)
             
-            if target_h <= h:
-                res = middle # record min
-                high = middle - 1
-            elif target_h > h:
-                low = middle + 1
-
+            if count <= h:
+                high = mid - 1
+                res = mid
+            elif count > h:
+                low = mid + 1
+        
         return res
                 
 if __name__ == "__main__":

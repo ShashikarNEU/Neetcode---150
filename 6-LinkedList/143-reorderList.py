@@ -89,6 +89,56 @@ def create_linked_list(values):
         current = current.next
     return head
 
+# Other Attempt
+class Solution:
+    def reorderList(self, head: ListNode | None) -> None:
+        """
+        Do not return anything, modify head in-place instead.
+        """
+        def middle_point(head):
+            slow = head
+            fast = head
+
+            while fast and fast.next:
+                slow = slow.next
+                fast = fast.next.next
+            
+            return slow
+        
+        def reverse_list(head):
+            t1, t3 = None, None
+            t2 = head
+
+            while t2:
+                t3 = t2.next
+                t2.next = t1
+                t1 = t2
+                t2 = t3
+            
+            return t1
+        
+        middle = middle_point(head)
+        new_list = middle.next
+        middle.next = None
+        reversed_head = reverse_list(new_list)
+
+        t1 = head
+        t2 = reversed_head
+        dummy = ListNode(-1)
+        t3 = dummy
+
+        while t1 or t2:
+            if t1:
+                t3.next = t1
+                t3 = t1
+                t1 = t1.next
+            if t2:
+                t3.next = t2
+                t3 = t2
+                t2 = t2.next
+        
+        return dummy.next
+
 # Testing the reorderList function
 if __name__ == "__main__":
     values = [1, 2, 3, 4, 5, 6, 7]  # Example input

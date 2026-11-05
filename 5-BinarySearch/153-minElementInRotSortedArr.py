@@ -37,25 +37,23 @@ class Solution:
 
 # Other Attempt
 class Solution:
-    def findMin(self, nums: List[int]) -> int:
+    def findMin(self, nums: list[int]) -> int:
         low = 0
         high = len(nums)-1
 
-        if len(nums)==1:
+        if nums[low] <= nums[high]:
             return nums[low]
 
-        if nums[low] < nums[high]:
-            return nums[low]
-        
-        while low < high:
+        while low <= high:
             mid = (low+high)//2
 
             if nums[mid] > nums[mid+1]:
                 return nums[mid+1]
-            elif nums[mid] < nums[low]:
-                high = mid 
-            elif nums[mid] > nums[low]:
-                low = mid 
+                
+            if nums[mid] > nums[high]:
+                low = mid
+            elif nums[mid] < nums[high]:
+                high = mid
         
         return -1
 
