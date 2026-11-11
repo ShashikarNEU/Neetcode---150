@@ -26,6 +26,32 @@ class Solution:
         
         return "".join(stack)
 
+# Other Attempt
+class Solution:
+    def decodeString(self, s: str) -> str:
+        stack = []
+        for st in s:
+            if st != ']':
+                stack.append(st)
+            else:
+                curr = ""
+
+                # Get the character in the string
+                while stack and stack[-1] != '[':
+                    curr = stack.pop() + curr
+                
+                # pop the open bracket
+                stack.pop()
+                
+                k = ""
+                # Get the full number
+                while stack and stack[-1].isdigit():
+                    k = stack.pop() + k
+                
+                stack.append(int(k)*curr)
+        
+        return "".join(stack)
+
 if __name__ == "__main__":
   s = Solution()
   print(s.decodeString("3[a]2[bc]"))
