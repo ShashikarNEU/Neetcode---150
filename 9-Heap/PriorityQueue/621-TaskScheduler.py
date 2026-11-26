@@ -47,34 +47,28 @@ class Solution:
 # Other Attempt
 class Solution:
     def leastInterval(self, tasks: list[str], n: int) -> int:
-        hashMap = Counter(tasks)
-        queue = deque()
-
+        hashTable = Counter(tasks)
         max_heap = []
-        for k,v in hashMap.items():
-            max_heap.append((-1 * v,k))
+        for key, val in hashTable.items():
+            heapq.heappush(max_heap, (-1 * val, key))
         
-        heapq.heapify(max_heap)
-        
+        queue = deque()
         time = 0
-        
         while queue or max_heap:
-            if len(max_heap) != 0:
-                value, letter = heapq.heappop(max_heap)
-                value *= -1
-                #print(letter)
-
-                value-=1
-                if value != 0:
-                    queue.append((time+n, value, letter))
-            # else:
-            #     print("idle")
+            time += 1
+            if max_heap:
+                val, key = heapq.heappop(max_heap)
+                val+=1
+                if val != 0:
+                    queue.append((time+n , val, key))
+                #print(key, end = " ")
+            else:
+                time = queue[0][0]
+                #print("Idle", end = " ")
             
             if queue and queue[0][0] == time:
-                time, value, letter = queue.popleft()
-                heapq.heappush(max_heap, (-1*value, letter))
-            
-            time += 1
+                _, val, key = queue.popleft()
+                heapq.heappush(max_heap, (val, key))
         
         return time
     

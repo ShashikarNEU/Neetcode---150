@@ -45,7 +45,7 @@ class Solution:
                 return 0 # Already connected
             
             # Given two nodes, find their parents, if not same, compare the rank, connect them
-            if rank[p1] > rank[p2]:
+            if rank[p1] >= rank[p2]:
                 parent[p2] = p1
                 rank[p1] += rank[p2]
             else:

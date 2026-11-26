@@ -7,6 +7,8 @@
 # Use disjoint set union here, make connections one by one, if a connection returns 0 then, loop will form there because n1 and n2 have same root parent[THINK]
 class Solution:
     def findRedundantConnection(self, edges: list[list[int]]) -> list[int]:
+        # no of nodes is n-1+1(tree edges with one extra)
+        # and its from 1 to n not 0 to n-1 so, n+1 for parents and rank
         n = len(edges)
         parent = [i for i in range(0,n+1)]
         rank = [1 for _ in range(0,n+1)]

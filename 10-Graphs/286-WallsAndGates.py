@@ -74,44 +74,35 @@ class Solution:
                 q.append((nr,nc,dist+1))
 
 # Other attempt
-# Enque all sources then append None into the queue. When none appears increment dist and assign it during BFS. Kind of like a lv order(levels). Have a visited arr also. if the source reaches a point then that's the min distance.
+# Real optimal soln
+# Don't overthink it. no visited array required. we can use INF cells as an visited set. and have dist in the queue. 
 class Solution:
     def wallsAndGates(self, rooms: list[list[int]]) -> None:
         """
         Do not return anything, modify rooms in-place instead.
         """
+        queue = deque()
         ROW = len(rooms)
         COL = len(rooms[0])
+
         directions = [[1,0],[0,1],[-1,0],[0,-1]]
-        queue = deque()
+        # Enqueue all gates into queue
         for r in range(ROW):
             for c in range(COL):
                 if rooms[r][c] == 0:
-                    queue.append((r,c))
+                    queue.append((r,c,0))
         
-        queue.append(None)
-        dist = 0
-        visited = set()
-
+        # Do BFS for shortest path for each cell
         while queue:
-            node = queue.popleft()
+            row, col, dist = queue.popleft()
 
-            if node == None:
-                if queue:
-                    dist+=1
-                    queue.append(None)
-            else:
-                row, col = node[0], node[1]
-
-                rooms[row][col] = dist
-
-                for r,c in directions:
-                    nr, nc = row+r, col+c
-                    if nr < 0 or nc < 0 or nr >= ROW or nc >= COL or rooms[nr][nc] == -1 or (nr,nc) in visited:
-                        continue
-                    
-                    queue.append((nr,nc))
-                    visited.add((nr,nc))
+            for r,c in directions:
+                new_row, new_col = row+r, col+c
+                if new_row < 0 or new_col < 0 or new_row >= ROW or new_col >= COL or rooms[new_row][new_col] != 2147483647:
+                    continue
+                
+                rooms[new_row][new_col] = dist+1
+                queue.append((new_row, new_col, dist+1))
 
                 
 # Call the test function

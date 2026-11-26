@@ -20,6 +20,22 @@ class Solution:
             result.append([p[1],p[2]])
         return result
 
+# Other Attempt
+class Solution:
+    def kClosest(self, points: list[list[int]], k: int) -> list[list[int]]:
+        min_heap = []
+        res = []
+        for a,b in points:
+            min_heap.append((math.sqrt(a**2+b**2), a, b))
+        
+        heapq.heapify(min_heap)
+
+        for _ in range(k):
+            _, a, b = heapq.heappop(min_heap)
+            res.append([a,b])
+        
+        return res
+
 # Call the test function
 if __name__ == "__main__":
     s = Solution()

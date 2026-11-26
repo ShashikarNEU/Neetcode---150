@@ -1,9 +1,9 @@
 # Definition for a binary tree node.
-# class TreeNode:
-#     def __init__(self, val=0, left=None, right=None):
-#         self.val = val
-#         self.left = left
-#         self.right = right
+class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
 
 # [IMP] Always with bool questions, return f(root.left) and/or f(root.left) -> Easier to propagate False/True Up with this way
 # AND -> only one needs to be false for all to be false
@@ -44,14 +44,12 @@ class Solution:
 
 # Other Attempt
 class Solution:
-    def isSameTree(self, p, q) -> bool:
+    def isSameTree(self, p: TreeNode | None, q: TreeNode | None) -> bool:
         if not p and not q:
             return True
-        elif p and not q:
+        if p and q and p.val != q.val:
             return False
-        elif not p and q:
-            return False
-        elif p and q and p.val!=q.val:
+        if (not p and q) or (not q and p):
             return False
         
         return self.isSameTree(p.left, q.left) and self.isSameTree(p.right, q.right)

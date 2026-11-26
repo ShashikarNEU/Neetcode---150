@@ -18,58 +18,50 @@
 # Use Topological order
 
 class Solution:
-    def foreignDictionary(self, words: list[str]) -> str:
-        adj_list = {c: set() for w in words for c in w}
-        # Edge Creation
+    def alienOrder(self, words: list[str]) -> str:
+        adj_list = {c: set() for word in words for c in word}
+
         for i in range(len(words)-1):
-            wordA = words[i]
-            wordB = words[i+1]
+            min_length = min(len(words[i]),len(words[i+1]))
 
-            l1 = len(wordA)
-            l2 = len(wordB)
-
-            if l1 > l2:
-                for j in range(l2):
-                    if wordA[j] != wordB[j]:
-                        adj_list[wordA[j]].add(wordB[j])
-                        break
-                    
-                    if j == l2 - 1:
-                        return ""
-            else:
-                for j in range(l1):
-                    if wordA[j] != wordB[j]:
-                        adj_list[wordA[j]].add(wordB[j])
-                        break
+            # [appe, app] case. this is lexographically impossible.
+            if words[i][:min_length] == words[i+1][:min_length] and len(words[i]) > len(words[i+1]):
+                return ""
+            
+            for j in range(min_length):
+                if words[i][j] != words[i+1][j]:
+                    adj_list[words[i][j]].add(words[i+1][j])
+                    break
         
-        print(adj_list)
         visited = set()
         cycle = set()
-        result = []
+        lex_order = []
+
         def dfs(source):
-            if source in visited:
-                return True
             if source in cycle:
                 return False
+
+            if source in visited:
+                return True
+            
+            visited.add(source)
             cycle.add(source)
-            nodes = adj_list[source]
-            for node in nodes:
+
+            neighbours = adj_list[source]
+            for node in neighbours:
                 if not dfs(node):
                     return False
             cycle.remove(source)
-            visited.add(source)
-            result.append(source)
+            lex_order.append(source)
             return True
         
-        nodes = adj_list.keys()
-        print(nodes)
-        for node in nodes:
-            if node not in visited:
-                if not dfs(node):
+        # if graph is disconnected, question states multiple answer scenario
+        for word in words:
+            for ch in word:
+                if not dfs(ch):
                     return ""
         
-        result.reverse()
-        return "".join(result)
+        return ("".join(lex_order))[::-1]
 
 # Call the test function
 if __name__ == "__main__":

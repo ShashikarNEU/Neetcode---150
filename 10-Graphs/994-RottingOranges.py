@@ -3,7 +3,7 @@
 # when enqueing, make them rotten. In BFS, if any place = 0 or 2, return/skip it. out of range directions -> skip it
 # For minute tracking, all items in the queue have to be checked so, for that append None after rotten oranges in the start. if none is popped then, 1 minute has passed(All current queue items are done) -> insert None if queue not empty or use for loop for all items in queue(Neetcode way)
 # if any 1s remianing return -1
-# [IMP] for first None popped, minute will pass also(1 extra minute) so, pass minute as -1 in the start or return minute - 1 as the answer
+# [IMP] for the last None popped, minute will pass also(1 extra minute) so, pass minute as -1 in the start or return minute - 1 as the answer(its the last not the first, do a dry run andf think)
 
 from collections import deque
 

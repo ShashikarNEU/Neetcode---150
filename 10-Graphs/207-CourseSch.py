@@ -75,6 +75,7 @@ class Solution:
             course_order.append(source)
             return True
         
+        # we do DFS on every node just in case graph is disconnected. Think why.
         for i in range(numCourses):
             if not dfs(i):
                 return False

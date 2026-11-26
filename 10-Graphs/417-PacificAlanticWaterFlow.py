@@ -52,40 +52,36 @@ class Solution:
     def pacificAtlantic(self, heights: list[list[int]]) -> list[list[int]]:
         ROW = len(heights)
         COL = len(heights[0])
-        directions = [[1,0],[0,1],[-1,0],[0,-1]]
 
-        def dfs(row, col, ocean, visited):
+        directions = [[1,0],[0,1],[-1,0],[0,-1]]
+        
+        def dfs(row, col, visited):
             if (row, col) in visited:
                 return
             
-            visited.add((row,col))
-            ocean.append((row,col))
+            visited.add((row, col))
 
             for r,c in directions:
-                nr, nc = row+r, col+c
-                if nr < 0 or nc < 0 or nr >= ROW or nc >= COL:
+                new_r, new_c = row+r, col+c
+                if new_r < 0 or new_c < 0 or new_r >= ROW or new_c >= COL or heights[new_r][new_c] < heights[row][col]:
                     continue
-                if heights[row][col] > heights[nr][nc]:
-                    continue
-                dfs(nr,nc,ocean,visited)
+                
+                dfs(new_r, new_c, visited)
         
-        atlantic = []
-        pacific = []
-        visited_pacific = set()
-        visited_atlantic = set()
-
-        for c in range(COL):
-            dfs(0, c, pacific, visited_pacific)
-            dfs(ROW-1, c, atlantic, visited_atlantic)
-        
+        pacific = set()
+        atlantic = set()
         for r in range(ROW):
-            dfs(r, 0, pacific, visited_pacific)
-            dfs(r, COL-1, atlantic, visited_atlantic)
+            dfs(r, 0, pacific)
+            dfs(r, COL-1, atlantic)
+        
+        for c in range(COL):
+            dfs(0, c, pacific)
+            dfs(ROW-1, c, atlantic)
         
         res = []
         for r in range(ROW):
             for c in range(COL):
-                if (r,c) in atlantic and (r,c) in pacific:
+                if (r,c) in pacific and (r,c) in atlantic:
                     res.append([r,c])
         
         return res

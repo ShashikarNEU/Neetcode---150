@@ -1,15 +1,28 @@
 # First Way to Solve this > Varition of Djikstra
 # https://www.youtube.com/watch?v=vWgoPTvQ3Rw
-# Varition of djikstra algo - I added path length to djikstra min heap also
-# We don't need a visiting set here as we need allow same node multiple times into the heap. if there is a path with greater weight but less path length, we should consider that path also. so, visited[node] array to track distance and if visited[node] < pathLength but more weight -> push it into the heap
 
-# 2 cases to consider here
-# Only revist nodes, if one of following applies
-# 1. min weight for that node(First time for that node)
-# 2. if more weight but less stops than the previous path( Will leads to easier path)
+# LC 787: Cheapest Flights Within K Stops
+# Dijkstra, heap of (cost, edges, node). First time you pop dst, return cost.
 
-# [HINT] sometimes, choosing more weight will leds you down a easier path to the dst(of min cost)
-# See, from min path to k given, we will get other paths with higher cost, but what if these path go down a easier path(min cost)
+# Skip a pop in 2 cases:
+
+# 1. edges > k  -> SKIP
+#    You've used k+1 flights and you're still not at dst. No flights left.
+#    Example, k=1: pop B with 2 edges, B != dst -> SKIP
+
+# 2. Costs more AND used more (or equal) edges than an earlier pop of the same node -> SKIP
+#    Example, k=3:
+#      Earlier: A, cost 5, 1 edge
+#      Now:     A, cost 8, 2 edges  -> worse at both, SKIP
+
+#    Costs more but used FEWER edges -> KEEP
+#      Earlier: A, cost 5, 3 edges
+#      Now:     A, cost 8, 1 edge   -> has stops left, might reach dst, KEEP
+
+# Code:
+#   if edges > k or edges >= best_stops[node]:
+#       continue
+#   best_stops[node] = edges
 
 import heapq
 class Solution:

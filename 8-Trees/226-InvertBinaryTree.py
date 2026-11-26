@@ -19,6 +19,18 @@ class Solution:
         self.invertTree(root.right)
         return root
 
+class Solution:
+    def invertTree(self, root: TreeNode | None) -> TreeNode | None:
+        if not root:
+            return None
+        
+        left_node = self.invertTree(root.left)
+        right_node = self.invertTree(root.right)
+
+        root.left = right_node
+        root.right = left_node
+        return root
+
 # Example usage
 def print_tree(root):
     if not root:

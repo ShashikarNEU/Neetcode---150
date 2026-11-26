@@ -41,6 +41,48 @@ class Solution:
                 if (r,c) not in visited and board[r][c] == "O":
                     board[r][c] = "X" 
 
+# Other Attempt
+class Solution:
+    def solve(self, board: list[list[str]]) -> None:
+        """
+        Do not return anything, modify board in-place instead.
+        """
+        ROW = len(board)
+        COL = len(board[0])
+
+        directions = [[1,0],[0,1],[-1,0],[0,-1]]
+        
+        def dfs(row, col, visited):
+            if (row, col) in visited:
+                return
+            
+            visited.add((row, col))
+
+            for r,c in directions:
+                new_r, new_c = row+r, col+c
+                if new_r < 0 or new_c < 0 or new_r >= ROW or new_c >= COL or board[new_r][new_c] != "O":
+                    continue
+                
+                dfs(new_r, new_c, visited)
+        
+        visited = set()
+        for r in range(ROW):
+            if board[r][0] == "O":
+                dfs(r, 0, visited)
+            if board[r][COL-1] == "O":
+                dfs(r, COL-1, visited)
+        
+        for c in range(COL):
+            if board[0][c] == "O":
+                dfs(0, c, visited)
+            if board[ROW-1][c] == "O":
+                dfs(ROW-1, c, visited)
+        
+        for r in range(ROW):
+            for c in range(COL):
+                if (r,c) not in visited and board[r][c] == "O":
+                    board[r][c] = "X"
+
 # Call the test function
 if __name__ == "__main__":
     s = Solution()

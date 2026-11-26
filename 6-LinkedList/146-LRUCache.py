@@ -7,6 +7,7 @@
 # When data is inserted into the hashtable, value pointer will point to the node and node will inserted before right cuz its
 # most recented node. when updating a val, delete it and insert the node before right to keep priority
 # when size>k, delete the left.next node since it's not used or updated.
+from collections import defaultdict
 class Node:
     def __init__(self, key, value):
         self.key = key
@@ -78,68 +79,67 @@ class LRUCache:
             del self.cache[LRU.key]
 
 # Other Attempt
-class Node:
-    def __init__(self, key, val, next=None, prev=None):
+# Double Linked List Node
+class ListNode:
+    def __init__(self, key, val, left=None, right=None):
         self.key = key
         self.val = val
-        self.next = None
-        self.prev = None
+        self.left = None
+        self.right = None
 
 class LRUCache:
     def __init__(self, capacity: int):
-        self.k = capacity
-        self.hashMap = {}
-        self.left = Node(-1,-1)
-        self.right = Node(-1,-1)
+        self.hashTable = defaultdict(ListNode)
+        self.size = capacity
 
-        self.left.next = self.right
-        self.right.prev = self.left
-
-    def insert(self, node):
-        temp = self.right
-        t1 = temp.prev
-        t1.next = node
-        node.prev = t1
-        node.next = temp
-        temp.prev = node
+        self.right_dummy = ListNode(-1,-1)
+        self.left_dummy = ListNode(-1,-1)
+        self.right_dummy.left = self.left_dummy
+        self.left_dummy.right = self.right_dummy
     
-    def remove(self, node):
-        temp = node
-        t1 = node.prev
-        t2 = node.next
-        t1.next = t2
-        t2.prev = t1
-        node.next = None
-        node.prev = None
+    def add_right(self, node):
+        t1 = self.right_dummy
+        t2 = self.right_dummy.left
 
+        t2.right = node
+        node.left = t2
+        node.right = t1
+        t1.left = node
+    
+    def remove_node(self, node):
+        t1 = node
+        t2 = node.left
+        t3 = node.right
+
+        t2.right = t3
+        t3.left = t2
+        t1.left = None
+        t1.right = None
+        
         return node
 
     def get(self, key: int) -> int:
-        if key in self.hashMap:
-            node = self.hashMap[key]
-            self.remove(node)
-            self.insert(node)
-            return node.val
-        else:
-            return -1
+        if key in self.hashTable:
+            node = self.hashTable[key]
+            res = self.remove_node(node)
+            self.add_right(res)
+            return res.val
+        return -1
 
     def put(self, key: int, value: int) -> None:
-        if key in self.hashMap:
-            old_node = self.hashMap[key]
-            self.remove(old_node)
-            new_node = Node(key, value)
-            self.hashMap[key] = new_node
-            self.insert(new_node)
+        new_node = ListNode(key, value)
+        if key not in self.hashTable:
+            self.hashTable[key] = new_node
+            self.add_right(new_node)
+            if len(self.hashTable) > self.size:
+                node = self.left_dummy.right
+                self.remove_node(node)
+                del self.hashTable[node.key]
         else:
-            new_node = Node(key, value)
-            self.hashMap[key] = new_node
-            self.insert(new_node)
-        
-        if len(self.hashMap) > self.k:
-            temp = self.left
-            key = temp.next.key
-            self.remove(temp.next)
-            del self.hashMap[key]
+            node = self.hashTable[key]
+            self.remove_node(node)
+            self.add_right(new_node)
+            self.hashTable[key] = new_node
 
 # Call the test function
 if __name__ == "__main__":

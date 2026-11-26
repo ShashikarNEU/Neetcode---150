@@ -53,20 +53,18 @@ class Solution:
 # Other Attempt
 class Solution:
     def goodNodes(self, root: TreeNode) -> int:
-        def countGoodNodes(root, max_val):
+        def good_nodes(root, max_val):
             if not root:
                 return 0
             
+            count = 0
             if root.val >= max_val:
-                left = countGoodNodes(root.left, root.val)
-                right = countGoodNodes(root.right, root.val)
-                return left + right + 1
-            else:
-                left = countGoodNodes(root.left, max_val)
-                right = countGoodNodes(root.right, max_val)
-                return left + right
+                max_val = root.val
+                count = 1
+            
+            return count + good_nodes(root.left, max_val) + good_nodes(root.right, max_val)
         
-        return countGoodNodes(root, float('-inf'))
+        return good_nodes(root, float('-inf'))
       
 
 
