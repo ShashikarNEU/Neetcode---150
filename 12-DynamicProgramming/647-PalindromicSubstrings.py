@@ -1,23 +1,26 @@
-# n^2 time -> Passes 129/132 test cases
 class Solution:
     def countSubstrings(self, s: str) -> int:
-        result = [] # Contains all palindromic substrings
-        for i in range(len(s)):
-            left, right = i, i
-            # Odd Length
-            while right < len(s) and left >= 0 and s[left] == s[right]:
-                result.append(s[left:right+1])
-                left-=1
-                right+=1
+        n = len(s)
+        count = 0
+
+        for i in range(n):
+            # odd palindrome, starts from the same index
+            start, end = i, i
+            while start >= 0 and end <= n-1 and s[start] == s[end]:
+                count+=1
+
+                start-=1
+                end+=1
             
-            # Even Length
-            left, right = i, i+1
-            while right < len(s) and left >= 0 and s[left] == s[right]:
-                result.append(s[left:right+1])
-                left-=1
-                right+=1
-        print(result)
-        return len(result)
+            # even palindrome
+            start, end = i, i+1
+            while start >= 0 and end <= n-1 and s[start] == s[end]:
+                count+=1
+
+                start-=1
+                end+=1
+        
+        return count
 
 # Test cases
 if __name__ == "__main__":

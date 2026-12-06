@@ -65,7 +65,42 @@ class Solution:
             for j in range(COL):
                 max_path = max(max_path,dfs(i,j))
         
-        return max_path       
+        return max_path    
+
+
+# Main doubt that I will have here - Why are we using the same dp array for every index in every dfs fn call?
+# Answer - The key is what your dfs(row, col) returns: the longest increasing path starting at that cell,
+#  not the path length from the original DFS starting point. you flip perspectives and think. its easier to get if you do that.
+
+
+# Other Attempt
+class Solution:
+    def longestIncreasingPath(self, matrix: List[List[int]]) -> int:
+        ROW = len(matrix)
+        COL = len(matrix[0])
+
+        directions = [[1,0],[0,1],[-1,0],[0,-1]]
+
+        dp = [[-1]*COL for i in range(ROW)]
+
+        def dfs(row, col):
+            if dp[row][col] != -1:
+                return dp[row][col]
+            path = 1
+            for r,c in directions:
+                new_r, new_c = row+r, col+c
+                if new_r < 0 or new_c < 0 or new_r >= ROW or new_c >= COL or matrix[new_r][new_c] <= matrix[row][col]:
+                    continue
+                path = max(path, 1 + dfs(new_r, new_c))
+            dp[row][col] = path
+            return dp[row][col]
+        
+        max_path = 0
+        for row in range(ROW):
+            for col in range(COL):
+                max_path = max(max_path, dfs(row, col))
+        
+        return max_path   
 
 if __name__ == "__main__":
     s = Solution()

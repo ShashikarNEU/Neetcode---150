@@ -33,6 +33,25 @@ class Solution:
         
         return decode(0)
 
+class Solution:
+    def numDecodings(self, s: str) -> int:
+        n = len(s)
+
+        def decode(i):
+            if i == n:
+                return 1
+
+            res = 0
+            if '1' <= s[i] <= '9':
+                res += decode(i + 1)
+
+            if i < n - 1 and '10' <= s[i:i+2] <= '26':
+                res += decode(i + 2)
+
+            return res
+
+        return decode(0)
+
 # Memoization DP
 class Solution:
     def numDecodings(self, s: str) -> int:

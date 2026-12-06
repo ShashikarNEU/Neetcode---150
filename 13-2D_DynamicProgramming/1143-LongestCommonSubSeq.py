@@ -23,18 +23,22 @@ class Solution:
     def longestCommonSubsequence(self, text1: str, text2: str) -> int:
         m = len(text1)
         n = len(text2)
-        dp = [[-1]*(n+1) for _ in range(m+1)]
-        def LCS(i, j):
-            if i >= len(text1) or j >= len(text2):
+
+        dp = [[-1]*(n+1) for i in range(m+1)]
+
+        def LCS(i,j):
+            if i == m or j == n:
                 return 0
-            if text1[i] == text2[j]:
-                return 1+LCS(i+1,j+1)
+            
             if dp[i][j] != -1:
                 return dp[i][j]
-            a = LCS(i+1,j)
-            b = LCS(i,j+1)
-            dp[i][j] =  max(a,b)
+            
+            if text1[i] == text2[j]:
+                dp[i][j] = 1 + LCS(i+1,j+1)
+            
+            dp[i][j] = max(LCS(i+1,j), LCS(i,j+1))
             return dp[i][j]
+        
         return LCS(0,0)
 
 # Tabulation
@@ -69,6 +73,28 @@ class Solution:
 
                 dp[i][j] = max(a,b)
         
+        return dp[0][0]
+
+class Solution:
+    def longestCommonSubsequence(self, text1: str, text2: str) -> int:
+        m = len(text1)
+        n = len(text2)
+
+        dp = [[-1]*(n+1) for i in range(m+1)]
+
+        for i in range(m,-1,-1):
+            for j in range(n,-1,-1):
+                if i == m or j == n:
+                    dp[i][j] = 0
+                    continue
+            
+                if text1[i] == text2[j]:
+                    dp[i][j] = 1 + dp[i+1][j+1]
+                    continue
+                
+                
+                dp[i][j] = max(dp[i+1][j], dp[i][j+1])
+
         return dp[0][0]
             
 if __name__ == "__main__":

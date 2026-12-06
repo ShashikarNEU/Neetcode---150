@@ -136,6 +136,22 @@ class Solution:
 # Use 1D DP here
 class Solution:
     def coinChange(self, coins: list[int], amount: int) -> int:
+        def solve(rem):
+            if rem == 0:
+                return 0
+            if rem < 0:
+                return float('inf')
+
+            best = float('inf')
+            for c in coins:
+                best = min(best, 1 + solve(rem - c))
+            return best
+
+        res = solve(amount)
+        return res if res != float('inf') else -1
+
+class Solution:
+    def coinChange(self, coins: list[int], amount: int) -> int:
         memo = {}
         def dp(rem):
             if rem == 0:

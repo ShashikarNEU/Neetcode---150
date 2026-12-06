@@ -25,17 +25,19 @@ class Solution:
                 return 0
             
             # delete remaining word1 characters
+            # when j is at the end but i is not, you can still do deletion operation
             if j == n and i != m:
                 return (m-i)
             
             # insert remaining word2 characters
+            # when i is at the end but j is not, you can still do insertion operation
             if j != n and i == m:
                 return (n-j)
             
             # equal
             # This is already the min so, we can just return it
             if word1[i] == word2[j]:
-                return backtrack(i+1,j+1)
+                return 0 + backtrack(i+1,j+1)
             
             # Not equal
             # insert
@@ -95,6 +97,44 @@ class Solution:
         
         return backtrack(0,0)
 
+# Other Attempt
+class Solution:
+    def minDistance(self, word1: str, word2: str) -> int:
+        dp = [[-1]*(len(word2)+1) for i in range(len(word1)+1)]
+
+        def edit_dis(i,j):
+            if j == len(word2) and i == len(word1):
+                return 0
+            
+            # when i is at the end but j is not, you can still do insertion operation
+            if i == len(word1) and j != len(word2):
+                return len(word2)-j
+            
+            # when j is at the end but i is not, you can still do deletion operation
+            if i != len(word1) and j == len(word2):
+                return len(word1)-i
+            
+            if dp[i][j] != -1:
+                return dp[i][j]
+
+            if word1[i] == word2[j]:
+                dp[i][j] = 0 + edit_dis(i+1,j+1)
+                return dp[i][j]
+            
+            # insert operation
+            insert = 1 + edit_dis(i,j+1)
+          
+            # delete operation
+            delete = 1 + edit_dis(i+1,j) 
+
+            # replace operation
+            replace = 1 + edit_dis(i+1,j+1) 
+            
+            dp[i][j] = min(insert, delete, replace)
+            return dp[i][j]
+        
+        return edit_dis(0,0)
+
 # Tabulation DP
 class Solution:
     def minDistance(self, word1: str, word2: str) -> int:
@@ -131,6 +171,44 @@ class Solution:
                 delete = 1 + dp[i+1][j]
 
                 # replace
+                replace = 1 + dp[i+1][j+1]
+                
+                dp[i][j] = min(insert, delete, replace)
+        
+        return dp[0][0]
+
+# Other Tabulation attempt
+class Solution:
+    def minDistance(self, word1: str, word2: str) -> int:
+        dp = [[-1]*(len(word2)+1) for i in range(len(word1)+1)]
+
+        for i in range(len(word1),-1,-1):
+            for j in range(len(word2),-1,-1):
+                if j == len(word2) and i == len(word1):
+                    dp[i][j] = 0
+                    continue
+            
+                # when i is at the end but j is not, you can still do insertion operation
+                if i == len(word1) and j != len(word2):
+                    dp[i][j] = len(word2)-j
+                    continue
+                
+                # when j is at the end but i is not, you can still do deletion operation
+                if i != len(word1) and j == len(word2):
+                    dp[i][j] = len(word1)-i
+                    continue
+
+                if word1[i] == word2[j]:
+                    dp[i][j] = 0 + dp[i+1][j+1]
+                    continue
+                
+                # insert operation
+                insert = 1 + dp[i][j+1]
+            
+                # delete operation
+                delete = 1 + dp[i+1][j]
+
+                # replace operation
                 replace = 1 + dp[i+1][j+1]
                 
                 dp[i][j] = min(insert, delete, replace)
