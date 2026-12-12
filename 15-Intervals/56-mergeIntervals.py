@@ -19,6 +19,26 @@ class Solution:
                 new_interval = [min(interval[0], sorted_intervals[i][0]), max(interval[1], sorted_intervals[i][1])]
                 result.append(new_interval)
         return result
+
+# Other Attempt
+class Solution:
+    def merge(self, intervals: list[list[int]]) -> list[list[int]]:
+        sorted_intervals = sorted(intervals, key = lambda interval : interval[0])
+        start_new, end_new = sorted_intervals[0][0], sorted_intervals[0][1]
+        res = []
+
+        for i in range(1, len(sorted_intervals)):
+            start, end = sorted_intervals[i][0], sorted_intervals[i][1]
+            if end_new < start:
+                res.append([start_new, end_new])
+                start_new = start
+                end_new = end
+            elif (end_new >= start and end_new <= end):
+                start_new = min(start, start_new)
+                end_new = max(end, end_new)
+        
+        res.append([start_new, end_new])
+        return res
                
 # Test cases
 if __name__ == "__main__":

@@ -38,6 +38,33 @@ class Solution:
         
         return maxRooms
 
+# Other Attempt
+class Solution:
+    def minMeetingRooms(self, intervals: list[list[int]]) -> int:
+        start_arr = []
+        end_arr = []
+        for start, end in intervals:
+            start_arr.append(start)
+            end_arr.append(end)
+        
+        start_arr = sorted(start_arr)
+        end_arr = sorted(end_arr)
+
+        p1, p2 = 0, 0
+        rooms, max_rooms = 0, float('-inf')
+
+        while p1 < len(start_arr):
+            if start_arr[p1] < end_arr[p2]:
+                rooms+=1
+                p1+=1
+            elif end_arr[p2] <= start_arr[p1]:
+                rooms -= 1
+                p2 += 1
+            
+            max_rooms = max(rooms, max_rooms)
+        
+        return max_rooms
+
 # CAN BE SOLVED USING MIN HEAP ALSO
 # PLS CHECK THE HEAP SECTION
 

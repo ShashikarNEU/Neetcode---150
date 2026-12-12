@@ -49,3 +49,22 @@ class Solution:
         result.append(newInterval)
 
         return result
+
+# Other attempt at this problem
+class Solution:
+    def insert(self, intervals: list[list[int]], newInterval: list[int]) -> list[list[int]]:
+        result = []
+        start_new, end_new = newInterval[0], newInterval[1]
+        for i in range(len(intervals)):
+            start, end = intervals[i][0], intervals[i][1]
+            if start_new > end:
+                result.append([start, end])
+            elif end_new < start:
+                result.append([start_new, end_new])
+                return result + intervals[i:]
+            else:
+                start_new = min(start_new, start)
+                end_new = max(end_new, end)
+        
+        result.append([start_new, end_new])
+        return result

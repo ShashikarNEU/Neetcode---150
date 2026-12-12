@@ -54,6 +54,24 @@ class Solution:
                 
         return count
 
+# Other Attempt
+class Solution:
+    def eraseOverlapIntervals(self, intervals: list[list[int]]) -> int:
+        sorted_intervals = sorted(intervals, key = lambda intervals: intervals[0])
+        count = 0
+
+        start_new, end_new = sorted_intervals[0][0], sorted_intervals[0][1]
+        for i in range(1, len(sorted_intervals)):
+            start, end = sorted_intervals[i][0], sorted_intervals[i][1]
+            if end_new <= start:
+                start_new = start
+                end_new = end
+            else:
+                end_new = min(end, end_new)
+                count+=1
+        
+        return count
+
 # Consider only the last index(new_interval[1]) as the first index does not matter here
 # result arr does not matter, so, don't give imp to start point(consider only the end point)
 class Solution:
