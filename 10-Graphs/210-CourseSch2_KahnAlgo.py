@@ -9,6 +9,10 @@
 # Visualizing the algo with example is easier, refer algo video also
 # Video -> https://www.youtube.com/watch?v=73sneFXuTEg
 
+# works on disconnected graphs also
+# because we push the indeg 0 on the start
+# for cycle, we indegrees which are not zero after the algo(if its there, return -1)
+
 from collections import defaultdict, deque
 class Solution:
     def findOrder(self, numCourses: int, prerequisites: list[list[int]]) -> list[int]:

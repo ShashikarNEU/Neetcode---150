@@ -24,6 +24,8 @@ class Solution:
 # from prefix arr (we need to find b - a = target)
 # or a = b - target
 # Have a hashmap and search for b-target(a) in here
+
+# https://www.youtube.com/watch?v=fFVZt-6sgyo
 class Solution:
     def subarraySum(self, nums: list[int], k: int) -> int:
         prefix = defaultdict(int)

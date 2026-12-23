@@ -49,6 +49,44 @@ class Solution:
                     visited.add((na,nb,nc,nd))
         
         return -1
+
+# Other Attempt
+class Solution:
+    def openLock(self, deadends: list[str], target: str) -> int:
+        directions = [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1],[-1,0,0,0],[0,-1,0,0],[0,0,-1,0],[0,0,0,-1]] # 8 directions
+
+        queue = deque()
+        visited = set()
+        deadends = set(deadends)
+        
+        if "0000" in deadends:
+            return -1
+        
+        queue.append((0,0,0,0, 0))
+        visited.add((0,0,0,0))
+        
+
+        while queue:
+            a, b, c , d, turns = queue.popleft()
+            state_arr = [str(a),str(b),str(c),str(d)]
+            state = "".join(state_arr)
+
+            if state == target:
+                return turns
+
+            for i, j, k, l in directions:
+                new_a, new_b, new_c, new_d = (a+i)%10, (b+j)%10, (c+k)%10, (d+l)%10
+
+                new_state_arr = [str(new_a),str(new_b),str(new_c),str(new_d)]
+                new_state = "".join(new_state_arr)
+                
+                if new_state in deadends or (new_a, new_b, new_c, new_d) in visited:
+                    continue
+                
+                visited.add((new_a, new_b, new_c, new_d))
+                queue.append((new_a, new_b, new_c, new_d, turns+1))
+        
+        return -1
                 
                 
 

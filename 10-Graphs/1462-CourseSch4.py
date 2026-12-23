@@ -38,6 +38,42 @@ class Solution:
             res.append(isReachable[u][v])
         
         return res
+
+# Other Attempt
+# TC = n*(E+V)+Queries
+# Brute force is Q*(E+V) but Q can be anything even 1 mil but n <= 100 so, try to do it the optimal way
+
+# You can do it with normal DFS despite this being Course sch 4, no DFS cycle detection or kahns needed, thats why this is tricky
+class Solution:
+    def checkIfPrerequisite(self, numCourses: int, prerequisites: list[list[int]], queries: list[list[int]]) -> list[bool]:
+        adj_list = defaultdict(list)
+        for u,v in prerequisites:
+            adj_list[v].append(u)
+        
+        hashset = defaultdict(set)
+        def dfs(node, root, visited):
+            if node in visited:
+                return
+            
+            visited.add(node)
+            hashset[root].add(node)
+
+            
+            neighbours = adj_list[node]
+            for neighbour in neighbours:
+                dfs(neighbour, root, visited)
+        
+        for i in range(numCourses):
+            dfs(i,i, set())
+        
+        res = []
+        for u,v in queries:
+            if u not in hashset[v]:
+                res.append(False)
+            else:
+                res.append(True)
+        
+        return res
             
             
             

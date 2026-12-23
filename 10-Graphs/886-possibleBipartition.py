@@ -52,6 +52,49 @@ class Solution:
         
         return True
 
+# 2 colors problem
+# Other Attempt
+class Solution:
+    def possibleBipartition(self, n: int, dislikes: list[list[int]]) -> bool:
+        adj_list = defaultdict(list)
+        for u,v in dislikes:
+            adj_list[v].append(u)
+            adj_list[u].append(v)
+        
+        color_arr = [0]*(n+1)
+        queue = deque()
+
+        def BFS(node):
+            if color_arr[node] != 0:
+                return True
+            
+            # Assigning starting color
+            queue.append((node, 1))
+            color_arr[node] = 1
+
+            while queue:
+                node, color = queue.popleft()
+
+                neighbours = adj_list[node]
+                for neighbour in neighbours:
+                    # We are checking visited logic here, case 1 - same color -> return False, case 2- diff color, continue
+                    if color_arr[neighbour] != 0:
+                        if color == color_arr[neighbour]:
+                            return False
+                        else:
+                            continue
+                    
+                    color_arr[neighbour] = (color*-1)
+                    queue.append((neighbour, color*-1))
+            
+            return True
+        
+        for i in range(1,n+1):
+            if not BFS(i):
+                return False
+            
+        return True
+
 # n color problem
 # Use DFS + Backtrack
 # Since we can't determine the color greedily, we must try a color,
